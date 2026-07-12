@@ -1,0 +1,41 @@
+plugins {
+    id 'unimined-neoforge'
+}
+
+
+// ==================== Mod Dependency Helper ====================
+
+def addMod(path, enabled) {
+    if (enabled == "2")
+        dependencies { modImplementation(path) }
+    else if (enabled == "1")
+        dependencies { compileOnly(path) }
+}
+
+
+// ==================== Dependencies ====================
+
+dependencies {
+
+}
+
+// ==================== Tasks ====================
+
+tasks.register('deleteResources', Delete) {
+    delete file("build/resources/main")
+}
+
+processResources {
+    // dependsOn(copyCommonLoaderResources)
+}
+
+tasks.named('runClient') {
+    // dependsOn(copyCommonLoaderResources)
+    finalizedBy(deleteResources)
+}
+
+sourcesJar {
+    def commonSources = project(":common").sourcesJar
+    dependsOn commonSources
+    from commonSources.archiveFile.map { zipTree(it) }
+}

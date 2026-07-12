@@ -11,6 +11,9 @@
   "nedologin.command.plugin.list_member": " - %s",
   "nedologin.info.password_change_successful": "A senha foi alterada com sucesso.",
   "nedologin.info.password_change_fail": "A alteração de senha falhou.",
+  "nedologin.info.password_change_unavailable": "A alteração de senha não está disponível neste servidor.",
+  "nedologin.info.password_change_singleplayer": "A alteração de senha só funciona em servidores multijogador.",
   "nedologin.password.title": "Configuração de senha do Nedologin",
-  "nedologin.info.password_change_disabled": "Password changing is disabled on this server."
+  "nedologin.info.password_change_disabled": "Password changing is disabled on this server.",
+  "nedologin.password.describe": "Defina sua senha abaixo. Certifique-se de lembrá-la."
 }

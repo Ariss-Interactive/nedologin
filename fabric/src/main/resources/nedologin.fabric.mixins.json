@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "ariss.nedologin.common.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "server": [
+    "MixinCommands",
+    "MixinPlayerManager",
+    "MixinServerGamePacketListener"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "TitleScreenMixin"
+  ]
+}

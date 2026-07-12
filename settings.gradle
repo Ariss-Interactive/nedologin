@@ -1,14 +1,48 @@
-pluginManagement {
-    repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://maven.minecraftforge.net/" }
-        gradlePluginPortal()
+
+def loadVersionProperties() {
+    def mcVers = fileTree("versionProperties").files.collect { it.name.replaceAll("\\.properties", "") }
+            .sort { a, b ->
+                def aParts = a.tokenize('.'); def bParts = b.tokenize('.')
+                for (int i = 0; i < Math.min(aParts.size(), bParts.size()); i++) {
+                    def aNum = aParts[i].isInteger() ? aParts[i].toInteger() : aParts[i]
+                    def bNum = bParts[i].isInteger() ? bParts[i].toInteger() : bParts[i]
+                    def compare = aNum <=> bNum
+                    if (compare != 0) return compare
+                }
+                return aParts.size() <=> bParts.size()
+            }
+
+    def mcVersion = hasProperty("mcVer") ? mcVer : ""
+    def mcIndex = mcVers.indexOf(mcVersion)
+
+    if (mcIndex == -1) {
+        def defaultVersion = "1.20.1"
+        println "No mcVer set or invalid. Defaulting to ${defaultVersion}."
+        println "Tip: Use -PmcVer=\"${defaultVersion}\" to set the MC version."
+        mcVersion = defaultVersion
+        mcIndex = mcVers.indexOf(defaultVersion)
+        assert mcIndex != -1 : "Default MC version ${defaultVersion} not found in ${mcVers}"
     }
+
+    println "Available MC versions: ${mcVers}"
+    println "Loading properties file: ${mcVersion}.properties"
+
+    def props = new Properties()
+    props.load(new FileInputStream("$rootDir/versionProperties/${mcVersion}.properties"))
+
+    props.each { key, value -> gradle.ext.set(key, value) }
+    gradle.ext.mcVers = mcVers
+    gradle.ext.mcIndex = mcIndex
+}
+loadVersionProperties()
+
+// Minecraft-dependent sub-projects
+include("common")
+((String) gradle.builds_for).split(",").each { loader ->
+    def loaderName = loader.trim()
+    println "Adding loader: ${loaderName}"
+    include(loaderName)
 }
 
-include("common")
-include("fabric")
-include("forge")
 
 rootProject.name = "nedologin"

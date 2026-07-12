@@ -1,0 +1,18 @@
+plugins {
+    id 'nl-loader'
+}
+
+//def awFile = project(":common").file("src/main/resources/${gradle.ext.accessWidenerVersion}.nedologin.accesswidener")
+
+unimined.minecraft {
+    forge {
+        loader gradle.ext.forge_version
+        useToolchains = false
+        mixinConfig("nedologin.forge.mixins.json")
+        /*accessTransformer aw2at(awFile)*/
+    }
+}
+
+runClient.javaLauncher = null
+runServer.javaLauncher = null
+

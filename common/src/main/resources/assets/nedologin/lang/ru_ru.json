@@ -11,6 +11,9 @@
   "nedologin.command.plugin.list_member": " - %s",
   "nedologin.info.password_change_successful": "Пароль сменён успешно.",
   "nedologin.info.password_change_fail": "Не удалось сменить пароль.",
+  "nedologin.info.password_change_unavailable": "Смена пароля недоступна на этом сервере.",
+  "nedologin.info.password_change_singleplayer": "Смена пароля работает только на серверах.",
   "nedologin.password.title": "Запишите пароль",
-  "nedologin.info.password_change_disabled": "Смена паролей отключена на этом сервере."
+  "nedologin.info.password_change_disabled": "Смена паролей отключена на этом сервере.",
+  "nedologin.password.describe": "Установите пароль ниже. Пожалуйста, запомните его."
 }

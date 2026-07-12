@@ -2,34 +2,57 @@
   "schemaVersion": 1,
   "id": "nedologin",
   "version": "${version}",
-  "name": "Nedologin",
-  "description": "(Fork of SimpleLogin) Login/Auth mod for modded servers",
-  "authors": [
-    "marduk.ru"
-  ],
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": $authors,
+
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "homepage": "${homepage}",
+    "sources": "${source}",
+    "issues": "${issues}"
   },
-  "license": "Beerware",
+
+  "license": "MIT",
   "icon": "icon.png",
+
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "ru.marduk.nedologin.fabric.NedologinFabric"
+    "client": [
+      "ariss.nedologin.fabric.NedologinFabricClient"
     ],
     "server": [
-      "ru.marduk.nedologin.fabric.NedologinFabricServer"
+      "ariss.nedologin.fabric.NedologinFabricServer"
     ],
-    "client": [
-      "ru.marduk.nedologin.fabric.NedologinFabricClient"
+    "main": [
+      "ariss.nedologin.fabric.NedologinFabric"
     ]
   },
+
   "mixins": [
-    "nedologin.mixins.json"
+    "nedologin.fabric.mixins.json"
   ],
+
   "depends": {
-    "fabric": "*",
-    "minecraft": "${mc_version}"
-  }
+    "fabricloader": "*",
+    "fabric-api-base": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-resource-loader-v0": "*",
+    "minecraft": $compatible_minecraft_versions,
+    "java": ">=${java_version}"
+  },
+
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "${discord}"
+      }
+    }
+  },
+
+  "suggests": {
+  },
+
+  "breaks": $fabric_incompatibility_list,
+  "recommends": $fabric_recommend_list
 }
+

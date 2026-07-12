@@ -1,96 +1,44 @@
-//file:noinspection GroovyAssignabilityCheck
 plugins {
-    id "com.github.johnrengelman.shadow" version "7.1.2"
-    id "com.modrinth.minotaur" version "2.+"
+    id 'unimined-fabric'
 }
 
-architectury {
-    platformSetupLoomIde()
-    fabric()
-}
 
-loom {
-    accessWidenerPath = project(":common").loom.accessWidenerPath
-}
+// ==================== Dependencies ====================
 
-configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
+def addMod(path, enabled) {
+    if (enabled == "2")
+        dependencies { modImplementation(path) }
+    else if (enabled == "1")
+        dependencies { compileOnly(path) }
 }
 
 dependencies {
+    // Fabric loader
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    modApi "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
 
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
+    // Fabric API (bundled as jar-in-jar so users don't need to install it separately)
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    include "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+}
 
-    include 'at.favre.lib:bcrypt:0.10.2'
-    include 'at.favre.lib:bytes:1.6.1'
+
+// ==================== Tasks ====================
+
+tasks.register('deleteResources', Delete) {
+    delete file("build/resources/main")
 }
 
 processResources {
-    var expandProps = [
-            "version": project.version,
-            "mc_version": rootProject.minecraft_version
-    ]
-
-    filesMatching("fabric.mod.json") {
-        expand expandProps
-    }
-
-    inputs.properties(expandProps)
+    // dependsOn(copyCommonLoaderResources)
 }
 
-shadowJar {
-    configurations = [project.configurations.shadowCommon]
-    archiveClassifier = "dev-shadow"
-}
-
-remapJar {
-    injectAccessWidener = true
-    input.set shadowJar.archiveFile
-    dependsOn shadowJar
+tasks.named('runClient') {
+    // dependsOn(copyCommonLoaderResources)
+    finalizedBy(deleteResources)
 }
 
 sourcesJar {
     def commonSources = project(":common").sourcesJar
     dependsOn commonSources
     from commonSources.archiveFile.map { zipTree(it) }
-}
-
-components.java {
-    withVariantsFromConfiguration(project.configurations.shadowRuntimeElements) {
-        skip()
-    }
-}
-
-publishing {
-    publications {
-        mavenFabric(MavenPublication) {
-            artifactId = rootProject.archives_base_name + "-" + project.name
-            from components.java
-        }
-    }
-
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-    }
-}
-
-modrinth {
-    token = System.getenv("MODRINTH_TOKEN") // Remember to have the MODRINTH_TOKEN environment variable set or else this will fail - just make sure it stays private!
-    projectId = "nedologin" // This can be the project ID or the slug. Either will work!
-    versionNumber = mod_version // You don't need to set this manually. Will fail if Modrinth has this version already
-    versionType = "release" // This is the default -- can also be `beta` or `alpha`
-    uploadFile = shadowJar // With Loom, this MUST be set to `remapJar` instead of `jar`!
-    gameVersions = [minecraft_version] // Must be an array, even with only one version
-    loaders = ["fabric"] // Must also be an array - no need to specify this if you're using Loom or ForgeGradle
-    dependencies { // A special DSL for creating dependencies
-        required.project "fabric-api"
-    }
 }

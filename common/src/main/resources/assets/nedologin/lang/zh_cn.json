@@ -11,6 +11,9 @@
   "nedologin.command.plugin.unload_success": "插件卸载成功: %s",
   "nedologin.info.password_change_disabled": "Password changing is disabled on this server.",
   "nedologin.info.password_change_fail": "密码修改失败。",
+  "nedologin.info.password_change_unavailable": "此服务器无法修改密码。",
+  "nedologin.info.password_change_singleplayer": "修改密码仅在多人游戏服务器中可用。",
   "nedologin.info.password_change_successful": "密码修改成功。",
-  "nedologin.password.title": "Nedologin 密码设置"
+  "nedologin.password.title": "Nedologin 密码设置",
+  "nedologin.password.describe": "请在下方设置一个密码，建议您记住此密码。"
 }
