@@ -1,3 +1,6 @@
+import java.nio.file.Path
+import org.gradle.api.internal.file.UnionFileCollection
+
 // Convention plugin for all MC-facing subprojects (common + loaders).
 // Common uses this directly; loaders use it via unimined-fabric/forge/neoforge.
 // IMPORTANT: unimined MUST be applied before shadow/jvmdowngrader
@@ -163,6 +166,27 @@ if (isNotCommonProject) {
         }
         defaultRemapJar = false
         runs.off = true
+    }
+}
+
+// IntelliJ's Gradle importer recurses into raw Path entries (Path is Iterable).
+// Keep Unimined's dev mappings jar on the classpath, but expose it as a RegularFile during sync.
+if (Boolean.getBoolean("idea.sync.active")) {
+    afterEvaluate {
+        def normalizePaths
+        normalizePaths = { FileCollection classpath ->
+            if (classpath instanceof UnionFileCollection) {
+                classpath.sources.each { normalizePaths(it) }
+            } else if (classpath instanceof ConfigurableFileCollection) {
+                def entries = classpath.from
+                if (entries.any { it instanceof Path }) {
+                    classpath.setFrom(entries.collect { entry ->
+                        entry instanceof Path ? layout.file(providers.provider { entry.toFile() }) : entry
+                    })
+                }
+            }
+        }
+        normalizePaths(sourceSets.main.runtimeClasspath)
     }
 }
 
