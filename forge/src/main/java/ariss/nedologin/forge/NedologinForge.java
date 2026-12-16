@@ -16,12 +16,20 @@ import ariss.nedologin.common.NLConstants;
 import ariss.nedologin.common.Nedologin;
 import ariss.nedologin.common.client.ClientEvents;
 import ariss.nedologin.common.command.CommandLoader;
+import ariss.nedologin.common.platform.Service;
 import ariss.nedologin.forge.network.NetworkLoader;
+import ariss.nedologin.forge.platform.ForgeNetworkHelper;
+import ariss.nedologin.forge.platform.ForgePlatformHelper;
 import ariss.nedologin.common.server.ServerEvents;
 
 @Mod(NLConstants.MODID)
 public class NedologinForge {
     public NedologinForge() {
+        Service.PLATFORM = new ForgePlatformHelper();
+        ForgeNetworkHelper network = new ForgeNetworkHelper();
+        Service.NETWORK = network;
+        Service.CLIENT_NETWORK = network;
+
         FMLJavaModLoadingContext.get().getModEventBus().addListener((FMLCommonSetupEvent e) -> NetworkLoader.registerPackets());
     }
 
