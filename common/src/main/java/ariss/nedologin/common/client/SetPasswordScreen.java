@@ -54,7 +54,9 @@ public final class SetPasswordScreen extends Screen {
 
     @Override
     public void tick() {
+        #if MC_VER < MC_1_21_1
         this.password.tick();
+        #endif
     }
 
     @Override
@@ -67,7 +69,11 @@ public final class SetPasswordScreen extends Screen {
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTicks) {
         this.setFocused(this.password);
         this.password.setFocused(true);
+        #if MC_VER >= MC_1_21_1
+        renderBackground(gui, mouseX, mouseY, partialTicks);
+        #else
         renderBackground(gui);
+        #endif
 
         int middle = width / 2;
         gui.drawCenteredString(font, Component.translatable("nedologin.password.title"),

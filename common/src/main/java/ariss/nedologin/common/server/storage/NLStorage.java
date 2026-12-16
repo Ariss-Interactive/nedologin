@@ -1,7 +1,7 @@
 package ariss.nedologin.common.server.storage;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import ariss.nedologin.common.NLConstants;
 import ariss.nedologin.common.Nedologin;
 import ariss.nedologin.common.server.NLRegistries;
 
@@ -25,7 +25,7 @@ public class NLStorage {
     }
 
     private NLStorage(String provider) {
-        storageProvider = NLRegistries.STORAGE_PROVIDERS.get(new ResourceLocation(provider))
+        storageProvider = NLRegistries.STORAGE_PROVIDERS.get(NLConstants.id(provider))
                 .orElseThrow(() -> new RuntimeException("Storage provider not found: " + provider))
                 .get();
     }

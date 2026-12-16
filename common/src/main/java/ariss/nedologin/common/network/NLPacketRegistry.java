@@ -84,7 +84,7 @@ public final class NLPacketRegistry {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation(NLConstants.MODID, path);
+        return NLConstants.id(NLConstants.MODID, path);
     }
 
     public enum Direction {

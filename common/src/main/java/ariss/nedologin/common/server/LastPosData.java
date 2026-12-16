@@ -15,7 +15,11 @@ public class LastPosData extends SavedData {
 
     @SuppressWarnings("NullableProblems")
     @Override
+    #if MC_VER >= MC_1_21_1
+    public CompoundTag save(CompoundTag compoundTag, net.minecraft.core.HolderLookup.Provider registries) {
+    #else
     public CompoundTag save(CompoundTag compoundTag) {
+    #endif
         CompoundTag playersNbt = new CompoundTag();
         players.forEach((username, lastPos) -> playersNbt.put(username, lastPos.toNBT()));
 
@@ -42,7 +46,13 @@ public class LastPosData extends SavedData {
     }
 
     public static LastPosData getData(MinecraftServer server) {
+        #if MC_VER >= MC_1_21_1
+        LastPosData data = server.overworld().getDataStorage().computeIfAbsent(
+                new SavedData.Factory<>(LastPosData::create, (tag, registries) -> loadFromNbt(tag), null),
+                NLConstants.MODID + "_positions");
+        #else
         LastPosData data = server.overworld().getDataStorage().computeIfAbsent(LastPosData::loadFromNbt, LastPosData::create, NLConstants.MODID + "_positions");
+        #endif
 
         data.setDirty();
 

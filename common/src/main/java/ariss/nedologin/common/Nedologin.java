@@ -1,6 +1,5 @@
 package ariss.nedologin.common;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +17,7 @@ public final class Nedologin {
         }
 
         NLStorage.initialize(NLConfig.INSTANCE.storageProvider, server);
-        PlayerLoginHandler.initLoginHandler(NLConfig.INSTANCE.plugins.stream().map(ResourceLocation::new));
+        PlayerLoginHandler.initLoginHandler(NLConfig.INSTANCE.plugins.stream().map(NLConstants::id));
     }
 
     public static void ServerStop() {

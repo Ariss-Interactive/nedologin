@@ -42,7 +42,11 @@ public class MixinPlayerManager {
     }
 
     @Inject(method = "placeNewPlayer", at = @At("RETURN"))
+    #if MC_VER >= MC_1_21_1
+    private void onPlayerConnect(Connection connection, ServerPlayer serverPlayer, net.minecraft.server.network.CommonListenerCookie cookie, CallbackInfo ci) {
+    #else
     private void onPlayerConnect(Connection connection, ServerPlayer serverPlayer, CallbackInfo ci) {
+    #endif
         if (connection.isMemoryConnection())
             return;
 
