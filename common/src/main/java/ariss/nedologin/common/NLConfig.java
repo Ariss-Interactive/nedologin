@@ -3,6 +3,7 @@ package ariss.nedologin.common;
 import ariss.nedologin.common.platform.Service;
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.electronwill.nightconfig.toml.TomlFormat;
 import com.electronwill.nightconfig.toml.TomlWriter;
 
 import java.io.BufferedWriter;
@@ -40,7 +41,7 @@ public final class NLConfig {
     public static void fetchConfig() throws IOException {
         Path path = Service.PLATFORM.getConfigPath().resolve("nedologin.toml");
         Files.createDirectories(path.getParent());
-        try (CommentedFileConfig config = CommentedFileConfig.builder(path)
+        try (CommentedFileConfig config = CommentedFileConfig.builder(path, TomlFormat.instance())
                 .sync()
                 .preserveInsertionOrder()
                 .build()) {
