@@ -88,15 +88,16 @@ public final class PlayerLoginHandler {
             return;
         }
 
+        String ip = player.getIpAddress();
         if (!NLStorage.instance().storageProvider.registered(id)) {
             NLStorage.instance().storageProvider.register(id, pwd);
-            Nedologin.logger.info("Player {} has successfully registered.", id);
+            Nedologin.logger.info("Player {} ({}) has successfully registered.", id, ip);
             finishLogin(id, player, login);
         } else if (NLStorage.instance().storageProvider.checkPassword(id, pwd)) {
-            Nedologin.logger.info("Player {} has successfully logged in.", id);
+            Nedologin.logger.info("Player {} ({}) has successfully logged in.", id, ip);
             finishLogin(id, player, login);
         } else {
-            Nedologin.logger.warn("Player {} tried to login with a wrong password.", id);
+            Nedologin.logger.warn("Player {} ({}) tried to login with a wrong password.", id, ip);
             player.connection.disconnect(Component.literal("Wrong Password."));
         }
     }
