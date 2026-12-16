@@ -15,16 +15,10 @@ displayURL = "${homepage}"
 description = "${description}" #//mandatory. The description text for the mod
 logoFile = "icon.png"
 credits = "SimpleLogin authors (Seraph_JACK, Yesterday17), Nedologin contributors."
-#// if not set defaults to "false"
-clientSideOnly = "true"
 #// if not set side defaults to "CLIENT", "SERVER", "BOTH"
 side = "BOTH"
 #// Allow any version to be present (or not) on the server
 acceptableRemoteVersions = "*"
-
-# We may need this to make forge (lexforge) & neoforge work together
-[[mixins]]
-config = "nedologin.neoforge.mixins.json"
 
 [[dependencies.nedologin]]
 modId = "minecraft"

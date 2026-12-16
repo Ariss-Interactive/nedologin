@@ -2,13 +2,14 @@ plugins {
     id 'nl-loader'
 }
 
-def awFile = project(":common").file("src/main/resources/${gradle.ext.accessWidenerVersion}.nedologin.accesswidener")
+//def awFile = project(":common").file("src/main/resources/${gradle.ext.accessWidenerVersion}.nedologin.accesswidener")
 
 unimined.minecraft {
     neoForged {
         loader gradle.ext.neoforge_version
         useToolchains = false
-        accessTransformer aw2at(awFile)
+        mixinConfig("nedologin.neoforge.mixins.json")
+//        accessTransformer aw2at(awFile)
     }
 }
 

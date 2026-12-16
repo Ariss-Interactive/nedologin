@@ -1,35 +1,36 @@
-package ariss.nedologin;
+package ariss.nedologin.neoforge;
 
-import ariss.nedologin.client.PasswordHolder;
+import ariss.nedologin.common.NLConstants;
+import ariss.nedologin.common.Nedologin;
+import ariss.nedologin.common.client.ClientEvents;
+import ariss.nedologin.common.command.CommandLoader;
+import ariss.nedologin.common.platform.Service;
+import ariss.nedologin.common.server.ServerEvents;
+import ariss.nedologin.neoforge.network.NetworkLoader;
+import ariss.nedologin.neoforge.platform.NeoforgeNetworkHelper;
+import ariss.nedologin.neoforge.platform.NeoforgePlatformHelper;
+import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import ariss.nedologin.command.CommandLoader;
-import ariss.nedologin.server.ServerLoader;
-import net.minecraft.commands.Commands;
-import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 @Mod(NLConstants.MODID)
-@ParametersAreNonnullByDefault
 public final class NedologinNeoForge {
-    public NedologinNeoForge(ModContainer container) {
-        container.getEventBus().addListener(ServerLoader::serverSetup);
-        // container.getEventBus().addListener((FMLCommonSetupEvent e) -> NetworkLoader.registerPackets());
+    public NedologinNeoForge(IEventBus modEventBus) {
+        Service.PLATFORM = new NeoforgePlatformHelper();
+        NeoforgeNetworkHelper network = new NeoforgeNetworkHelper();
+        Service.NETWORK = network;
+        Service.CLIENT_NETWORK = network;
 
-        container.registerConfig(ModConfig.Type.SERVER, NLConfig.SERVER_SPEC);
-        container.registerConfig(ModConfig.Type.CLIENT, NLConfig.CLIENT_SPEC);
+        modEventBus.addListener(NetworkLoader::register);
     }
 
     @EventBusSubscriber(modid = NLConstants.MODID, value = Dist.DEDICATED_SERVER)
@@ -48,11 +49,6 @@ public final class NedologinNeoForge {
         public static void playerLeave(PlayerEvent.PlayerLoggedOutEvent event) {
             ServerEvents.playerLeave(event.getEntity());
         }
-
-        @SubscribeEvent
-        public static void playerJoin(PlayerEvent.PlayerLoggedInEvent event) {
-            // ServerEvents.playerJoin(event.getEntity());
-        }
     }
 
     @EventBusSubscriber(modid = NLConstants.MODID)
@@ -69,18 +65,15 @@ public final class NedologinNeoForge {
     public static class NedologinClientEvents {
         @SubscribeEvent
         public static void joinServer(ClientPlayerNetworkEvent.LoggingIn event) {
-            NLConstants.logger.info("Sending login packet to the server...");
-            Service.CLIENT_NETWORK.SendMessageLogin(PasswordHolder.instance().password());
+            if (event.getConnection().isMemoryConnection())
+                return;
+
+            ClientEvents.onJoinServer();
         }
 
         @SubscribeEvent
         public static void onClientRegisterCommand(RegisterClientCommandsEvent event) {
             ClientEvents.onClientRegisterCommand(event.getDispatcher());
-        }
-
-        @SubscribeEvent
-        public static void onGuiInit(ScreenEvent.Init.Post event) {
-            ClientHooks.ClientEvents.onGuiInit(event.getScreen());
         }
     }
 }
