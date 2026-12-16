@@ -1,0 +1,67 @@
+#!/bin/sh
+
+CDPATH= cd "$(dirname "$0")" || exit 1
+
+set -- versionProperties/*.properties
+if [ ! -f "$1" ]; then
+  echo "No version properties found" >&2
+  exit 1
+fi
+
+output=buildAllJars
+merged=build/forgix
+mkdir -p "$output" || exit 1
+echo "New build jars will go in $output/"
+
+backup=
+backup_jars() {
+  for old_jar in "$1"/*.jar; do
+    [ -f "$old_jar" ] || continue
+    if [ -z "$backup" ]; then
+      backup=$(mktemp -d "$output/previous.XXXXXX") || return 1
+      echo "Moving previous jars to $backup/"
+    fi
+    mkdir -p "$backup/$2" || return 1
+    mv "$old_jar" "$backup/$2/" || return 1
+  done
+}
+
+backup_jars "$output" collected || exit 1
+backup_jars "$merged" forgix || exit 1
+
+failed=0
+for properties in "$@"; do
+  [ -f "$properties" ] || continue
+  version=${properties##*/}
+  version=${version%.properties}
+
+  echo "Cleaning workspace for $version"
+  if ! sh ./gradlew clean "-PmcVer=$version"; then
+    echo "$version: clean failed" >&2
+    failed=1
+    continue
+  fi
+
+  echo "Building $version"
+  if ! sh ./gradlew build "-PmcVer=$version"; then
+    echo "$version: build failed" >&2
+    failed=1
+    continue
+  fi
+
+  found_jar=0
+  for jar in "$merged"/*.jar; do
+    [ -f "$jar" ] || continue
+    found_jar=1
+    if ! mv "$jar" "$output/"; then
+      echo "$version: couldn't collect $jar" >&2
+      failed=1
+    fi
+  done
+  if [ "$found_jar" -eq 0 ]; then
+    echo "$version: build produced no merged jar" >&2
+    failed=1
+  fi
+done
+
+exit "$failed"

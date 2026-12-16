@@ -1,6 +1,7 @@
 
 def loadVersionProperties() {
-    def mcVers = fileTree("versionProperties").files.collect { it.name.replaceAll("\\.properties", "") }
+    def mcVers = fileTree("versionProperties") { include "*.properties" }.files
+            .collect { it.name.replaceFirst(/\.properties$/, "") }
             .sort { a, b ->
                 def aParts = a.tokenize('.'); def bParts = b.tokenize('.')
                 for (int i = 0; i < Math.min(aParts.size(), bParts.size()); i++) {
